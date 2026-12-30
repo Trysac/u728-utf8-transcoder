@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added UTF-8/UTF-16/UTF-32 validation and conversion library with streaming decoder, BOM detection, and buffer utilities.
 - Initial project structure from the factory utility template.

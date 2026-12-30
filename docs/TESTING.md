@@ -1,36 +1,24 @@
 # Testing
 
-## Running
+The test suite uses Catch2 and lives in `tests/`. Build and run it with:
 
-```sh
-cmake -P scripts/check.cmake -- tests   # Catch2 tests under llvm-cov
-cmake -P scripts/check.cmake            # every gate, as CI and the factory run it
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
+cmake --build build
+ctest --test-dir build
 ```
 
-## Policy
+The tests use no network and no remote service.
 
-- Line coverage of the library (`include/` and `src/`, measured by llvm-cov) must stay
-  at or above 80 %; the gate fails below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`CHECK_THROWS_MATCHES`) and their messages.
-- Property tests draw inputs with Catch2 generators (`GENERATE(take(200, random(...)))`) and
-  state invariants such as idempotence or round trips; the test run fixes the random seed.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+## Test files
 
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test case with
-  `[conformance]` (`TEST_CASE("name", "[conformance]")`); the local run filters the tag out
-  (`~[conformance]`) unless `FABRICA_CI=1`, while the lint gate always compiles it. The CI
-  `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed by the
-  optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned
-  SHA-256), and tests `SKIP()` cleanly when their tool is missing.
-
-## Layout
-
-Tests live in `tests/`, one `*_test.cpp` file per area, all linked into one Catch2 executable.
-Fixtures and golden files go in `tests/fixtures/` (never compiled); tests open them relative to
-the repository root, the working directory of the test run.
+- `tests/validate_test.cpp`: valid UTF-8 sequences and the first error offset and `Utf8ErrorKind` for overlong (`C0 80`, `E0 80 80`, `F0 80 80 80`), surrogate (`ED A0 80`), too large (`F4 90 80 80`), truncated (`E2 82`), unexpected byte (`80`, `F5 80 80 80`), and missing continuation bytes.
+- `tests/convert_test.cpp`: all six conversion directions for basic text, UTF-8 to UTF-16 for U+20AC, `Result` usage, and errors for invalid UTF-8, lone or invalid UTF-16 surrogates, UTF-32 surrogates and code points above U+10FFFF, replace mode for the three encodings, and the offset and kind of each error.
+- `tests/stream_decoder_test.cpp`: every pair of cuts of a valid and of a broken text in both modes, errors reported as soon as the breaking byte arrives, a strict error kept until `finish`, strict errors for incomplete, overlong, surrogate, too-large, and unexpected bytes, replace mode for each error kind using Unicode maximal subparts, and flushing an incomplete sequence from `finish`.
+- `tests/bom_test.cpp`: BOM detection for UTF-8, UTF-16LE/BE, and UTF-32LE/BE, `FF FE 00 00` as UTF-32LE, no BOM, and ignoring bytes after the BOM.
+- `tests/buffer_test.cpp`: `utf16_length_from_utf8` exact lengths, `convert_into` writing and returning the size, `buffer_too_small` with no write, and invalid UTF-8 propagation in both helpers.
+- `tests/encoding_error_test.cpp`: default messages for each `ErrorCode`, custom messages, and `code()`.
+- `tests/property_test.cpp`: `validate_utf8`, the UTF-8 conversions and `StreamDecoder` compared with a reference decoder for 100,000 random inputs and mutations of valid text over ten fixed seeds, and every code point from 0 to 0x10FFFF excluding surrogates roundtripping through each pair of encodings.
+- `tests/reference_decode.hpp`: the reference decoder, a slow one written from table 3-7 of the Unicode Standard. It shares no code with the library.
+- `tests/timing_test.cpp`: prints the time of `utf8_to_utf32` and of the reference decoder for an ASCII text and a mixed text. It checks the decoded text and asserts no time.
+- `tests/readme_example_test.cpp`: runs the README example and checks what it prints.
