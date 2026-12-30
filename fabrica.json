@@ -1,0 +1,1 @@
+{"lang": "cpp", "package": "trysac-utf8-transcoder", "commands": {"install": [["cmake", "-P", "scripts/configure.cmake"]], "check": [["cmake", "-P", "scripts/check.cmake"]]}}

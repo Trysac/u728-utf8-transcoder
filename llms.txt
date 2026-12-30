@@ -1,0 +1,16 @@
+# utf8-transcoder
+
+> Converts and validates UTF-8, UTF-16 and UTF-32 with exact error offsets, replacement by the Unicode rules and streaming C++20 library `utf8-transcoder`, namespace `trysac::utf8_transcoder`, CMake target
+> `trysac::utf8_transcoder`, MIT licensed, standard library only.
+
+## Docs
+
+- [README](README.md): problem, install, usage example
+- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
+- [Testing](docs/TESTING.md): how to run and extend the tests
+
+## Optional
+
+- [Stack](docs/STACK.md): tools used and discarded
+- [Changelog](CHANGELOG.md): release history
